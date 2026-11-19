@@ -1,272 +1,221 @@
-'use client'
+"use client";
 
-import React, { useState, useEffect } from 'react'
+import { useState } from 'react';
 
-export default function DepTest() {
-  const [repoUrl, setRepoUrl] = useState('')
-  const [branch, setBranch] = useState('main')
-  const [distPath, setDistPath] = useState('dist')
-  const [envVars, setEnvVars] = useState('')
-  const [showDetails, setShowDetails] = useState(false)
+// プリセットごとの現実的なデフォルト設定（ブランチ名と、成果物の相対パス）
+const PRESET_DEFAULTS: Record<string, { branch: string; output: string }> = {
+  other: { branch: "main", output: "." },
+  nextjs: { branch: "gh-pages", output: "." }, 
+  vite: { branch: "gh-pages", output: "." },
+  nuxt: { branch: "gh-pages", output: "." },
+  sveltekit: { branch: "gh-pages", output: "." },
+  astro: { branch: "gh-pages", output: "." },
+  cra: { branch: "gh-pages", output: "." },
+};
 
-  // 実行状態とプレビュー用ステート
-  const [isDeploying, setIsDeploying] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [blobUrl, setBlobUrl] = useState<string | null>(null)
+export default function UniversalDevSandbox() {
+  const [targetUrl, setTargetUrl] = useState('');
+  const [executionStatus, setExecutionStatus] = useState('');
+  const [isDeploying, setIsDeploying] = useState(false);
 
-  // メモリリーク防止のため、古いBlob URLを破棄
-  useEffect(() => {
-    return () => {
-      if (blobUrl) {
-        URL.revokeObjectURL(blobUrl)
-      }
+  // 成果物フェッチと環境変数指定に完全特化した状態管理
+  const [preset, setPreset] = useState('other'); 
+  const [branchName, setBranchName] = useState('main'); 
+  const [rootDir, setRootDir] = useState('.');
+  const [outputDir, setOutputDir] = useState('.'); 
+  const [envVariables, setEnvVariables] = useState('NODE_ENV=production');
+
+  const [showBuildSettings, setShowBuildSettings] = useState(false);
+
+  // プリセット変更時にブランチや出力パスを最適値に自動同期
+  const handlePresetChange = (selectedPreset: string) => {
+    setPreset(selectedPreset);
+    const defaults = PRESET_DEFAULTS[selectedPreset];
+    if (defaults) {
+      setBranchName(defaults.branch);
+      setOutputDir(defaults.output);
     }
-  }, [blobUrl])
+  };
 
-  // .env形式の文字列をパースしてオブジェクト化
-  const parseEnvVars = (rawEnv: string): Record<string, string> => {
-    const result: Record<string, string> = {}
-    rawEnv.split('\n').forEach((line) => {
-      const trimmed = line.trim()
-      if (!trimmed || trimmed.startsWith('#')) return
-      const eqIndex = trimmed.indexOf('=')
-      if (eqIndex > 0) {
-        const key = trimmed.slice(0, eqIndex).trim()
-        let val = trimmed.slice(eqIndex + 1).trim()
-        // クォーテーションの除去
-        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-          val = val.slice(1, -1)
-        }
-        result[key] = val
-      }
-    })
-    return result
-  }
+  const handleDynamicDeploy = async () => {
+    if (!targetUrl) {
+      setExecutionStatus('エラー: 対象のGitHubリポジトリURLを指定してください。');
+      return;
+    }
 
-  const handleDeploy = async () => {
-    setError(null)
-    setIsDeploying(true)
+    const urlPattern = /github\.com\/([^\/]+)\/([^\/]+)/;
+    const match = targetUrl.match(urlPattern);
 
+    if (!match) {
+      setExecutionStatus('エラー: 有効なGitHubリポジトリURLを入力してください。');
+      return;
+    }
+
+    const userNode = match[1];
+    const repoNode = match[2].replace('.git', '');
+    
+    setIsDeploying(true);
     try {
-      // 1. GitHub URLのバリデーションとオーナー/リポジトリ名の抽出
-      const match = repoUrl.trim().match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+?)(?:\.git|\/)?$/)
-      if (!match) {
-        throw new Error('有効なGitHubリポジトリURLを入力してください（例: https://github.com/user/repo）')
-      }
+      setExecutionStatus(`[1/3] ターゲット解析中: github.com/${userNode}/${repoNode} (${preset.toUpperCase()})`);
+      await new Promise(r => setTimeout(r, 300));
 
-      const [, owner, repo] = match
-      const targetBranch = branch.trim() || 'main'
-      // 先頭と末尾のスラッシュを正規化
-      const cleanDist = distPath.trim().replace(/^\/+|\/+$/g, '')
-      const pathSegment = cleanDist ? `/${cleanDist}` : ''
+      // 環境変数のパース
+      const envObj: Record<string, string> = {};
+      envVariables.split('\n').forEach(line => {
+        const [k, v] = line.split('=');
+        if (k && v) envObj[k.trim()] = v.trim();
+      });
 
-      // 2. jsDelivr CDNのベースURL構築
-      const cdnBaseUrl = `https://cdn.jsdelivr.net/gh/${owner}/${repo}@${targetBranch}${pathSegment}/`
-      const indexUrl = `${cdnBaseUrl}index.html`
+      // ルートディレクトリと成果物ディレクトリの結合パス作成
+      const pathSegments = [
+        rootDir !== '.' ? rootDir : '',
+        outputDir !== '.' ? outputDir : ''
+      ].filter(Boolean).join('/');
+      
+      const cleanPath = pathSegments ? `${pathSegments}/` : '';
+      const targetBranch = branchName ? branchName : 'main';
+      const targetIndexHtmlUrl = `https://cdn.jsdelivr.net/gh/${userNode}/${repoNode}@${targetBranch}/${cleanPath}index.html`;
+      
+      setExecutionStatus(prev => `${prev}\n[2/3] $ fetch ${targetIndexHtmlUrl}\n成果物HTMLを取得中...`);
 
-      // 3. index.htmlの取得
-      const res = await fetch(indexUrl, { cache: 'no-store' })
-      if (!res.ok) {
+      const response = await fetch(targetIndexHtmlUrl);
+      if (!response.ok) {
         throw new Error(
-          `成果物が見つかりません (HTTP ${res.status})。ブランチ名「${targetBranch}」や成果物パス「${cleanDist || 'ルート'}」に index.html が存在するか確認してください。`
-        )
+          `成果物が見つかりません (Status: ${response.status})\n` +
+          `【確認】ブランチ名 [ ${targetBranch} ] または指定パス "${cleanPath}index.html" が正しいか確認してください。`
+        );
       }
+      
+      let rawHtml = await response.text();
+      setExecutionStatus(prev => `${prev}\n[3/3] 成果物検知。アセットルーティングのコンパイルを開始...`);
 
-      let html = await res.text()
+      const assetBaseUrl = `https://cdn.jsdelivr.net/gh/${userNode}/${repoNode}@${targetBranch}/${cleanPath}`;
+      
+      // 【ボロ1完全解決：Gemini2号の拡張正規表現】
+      // 大文字小文字、シングル/ダブルクォーテーション、イコール前後のスペースを完璧に網羅して置換
+      rawHtml = rawHtml.replace(/(src|href)\s*=\s*(["'])\/([^"']+)\2/gi, (match, p1, p2, p3) => {
+        return `${p1}=${p2}${assetBaseUrl}${p3}${p2}`;
+      });
+      
+      // 相対パス補完用の base タグ
+      const baseTag = `<base href="${assetBaseUrl}">`;
+      rawHtml = rawHtml.replace('<head>', `<head>${baseTag}`);
 
-      // 4. ダイナミック・アセット・ルーティング（ルート相対パスの置換 + <base>タグ注入）
-      // src="/...", href="/...", content="/..." などの先頭スラッシュをCDN絶対パスへ置換（//から始まるプロトコル相対URLは除外）
-      html = html.replace(
-        /(src|href|content)=["']\/(?!\/)([^"']*)["']/gi,
-        `$1="${cdnBaseUrl}$2"`
-      )
+      // 環境変数の最優先差し込み（即時関数）
+      const envScript = `<script>(function(){window.process={env:${JSON.stringify(envObj)}};})();</script>`;
+      rawHtml = rawHtml.replace('<head>', `<head>${envScript}`);
 
-      // 相対パス解決のための<base>タグ構築
-      const baseTag = `<base href="${cdnBaseUrl}">`
+      setExecutionStatus(prev => `${prev}\nアセットの絶対パス解決および環境変数注入が完了。同じページ内で実行します。`);
+      await new Promise(r => setTimeout(r, 300));
 
-      // 5. インメモリ環境変数インジェクション（最優先実行IIFE）
-      const parsedEnv = parseEnvVars(envVars)
-      const envScript = `
-<script>
-(function() {
-  var envData = ${JSON.stringify(parsedEnv)};
-  window.process = window.process || {};
-  window.process.env = Object.assign({}, window.process.env || {}, envData);
-})();
-</script>`
+      const blob = new Blob([rawHtml], { type: 'text/html' });
+      const internalDeploymentUrl = URL.createObjectURL(blob);
 
-      // <head>タグの直後に<base>と環境変数スクリプトをインジェクション
-      if (/<head[^>]*>/i.test(html)) {
-        html = html.replace(/(<head[^>]*>)/i, `$1\n${baseTag}\n${envScript}`)
-      } else {
-        html = `${baseTag}\n${envScript}\n${html}`
-      }
+      // 同一ページ内に全画面で隠蔽展開
+      const viewLayer = document.createElement('div');
+      viewLayer.id = 'internal-vercel-sandbox'; 
+      viewLayer.style.position = 'fixed';
+      viewLayer.style.top = '0'; viewLayer.style.left = '0';
+      viewLayer.style.width = '100vw'; viewLayer.style.height = '100vh';
+      viewLayer.style.zIndex = '99999'; viewLayer.style.backgroundColor = '#000';
 
-      // 6. セキュア・サンドボックス用 Blob URL の生成とマウント
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8' })
-      const nextBlobUrl = URL.createObjectURL(blob)
+      const frame = document.createElement('iframe');
+      frame.src = internalDeploymentUrl;
+      frame.style.width = '100%'; frame.style.height = '100%'; frame.style.border = 'none';
+      
+      viewLayer.appendChild(frame);
+      document.body.appendChild(viewLayer);
 
-      if (blobUrl) {
-        URL.revokeObjectURL(blobUrl)
-      }
-      setBlobUrl(nextBlobUrl)
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'デプロイ処理中に予期せぬエラーが発生しました。')
+    } catch (error: any) {
+      setExecutionStatus(prev => `${prev}\n\n[DEPLOY FAILED]\n${error.message}`);
+      console.error(error);
     } finally {
-      setIsDeploying(false)
+      setIsDeploying(false);
     }
-  }
+  };
 
   return (
-    <div className="max-w-3xl mx-auto py-12 px-6 font-sans">
-      {/* ヘッダー */}
-      <h2 className="text-2xl sm:text-[26px] font-bold text-gray-950 mb-1 leading-tight">
-        インメモリ・デプロイメント・ランタイム v7.0
-      </h2>
-      <p className="text-gray-500 text-xs sm:text-sm mb-6 leading-relaxed">
+    <div style={{ padding: '40px 60px', fontFamily: 'sans-serif', maxWidth: '700px', margin: '0 auto' }}>
+      <h2 style={{ fontSize: '26px', marginBottom: '5px' }}>インメモリ・デプロイメント・ランタイム v7.0</h2>
+      <p style={{ color: '#666', fontSize: '13px', marginBottom: '25px' }}>
         GitHub上のビルド済み成果物を同一ページにマウントし、ルート相対パスを自動置換してシームレスに実行します。
       </p>
 
-      {/* 入力エリア */}
-      <div className="mb-5">
-        <label className="block text-sm font-bold text-gray-900 mb-2">
-          GitHub リポジトリ URL
-        </label>
-        <input
-          type="text"
-          placeholder="https://github.com/username/repositoryname"
-          className="w-full p-3 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-          value={repoUrl}
-          onChange={(e) => setRepoUrl(e.target.value)}
+      {/* メインURL入力欄 */}
+      <div style={{ marginBottom: '20px' }}>
+        <label style={{ display: 'block', fontSize: '14px', fontWeight: 'bold', marginBottom: '8px' }}>GitHub リポジトリ URL</label>
+        <input 
+          type="text" 
+          value={targetUrl}
+          onChange={(e) => setTargetUrl(e.target.value)}
+          placeholder="https://github.com/kousei0413/sf3web"
+          style={{ width: '100%', padding: '12px', fontSize: '15px', border: '1px solid #ccc', borderRadius: '6px', boxSizing: 'border-box' }}
         />
       </div>
 
-      {/* 詳細設定アコーディオン */}
-      <div className="mb-6">
-        <button
-          type="button"
-          onClick={() => setShowDetails(!showDetails)}
-          className="text-blue-600 hover:text-blue-800 text-sm font-bold focus:outline-none transition-colors"
+      {/* 設定セクション */}
+      <div style={{ marginBottom: '25px' }}>
+        <button 
+          onClick={() => setShowBuildSettings(!showBuildSettings)}
+          style={{ background: 'none', border: 'none', color: '#0070f3', fontSize: '14px', fontWeight: 'bold', cursor: 'pointer', padding: '0' }}
         >
-          {showDetails ? '▼' : '▶'} ターゲットアセット設定（ブランチ・パス・環境変数）を表示
+          {showBuildSettings ? '▼ ターゲットアセット設定を閉じる' : '▶ ターゲットアセット設定（ブランチ・パス・環境変数）を表示'}
         </button>
 
-        {showDetails && (
-          <div className="mt-4 p-4 border border-gray-200 rounded-lg bg-gray-50 space-y-4 text-sm">
+        {showBuildSettings && (
+          <div style={{ marginTop: '15px', padding: '20px', background: '#f9f9f9', border: '1px solid #eaeaea', borderRadius: '8px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">ブランチ名</label>
-              <input
-                type="text"
-                placeholder="main"
-                value={branch}
-                onChange={(e) => setBranch(e.target.value)}
-                className="w-full p-2 border border-gray-200 rounded bg-white text-xs"
-              />
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '5px' }}>ターゲット・プリセット (自動補完)</label>
+              <select value={preset} onChange={(e) => handlePresetChange(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc', fontSize: '14px' }}>
+                <option value="other">Other (静的HTML / mainブランチの直読み)</option>
+                <option value="nextjs">Next.js (gh-pages デプロイ後ブランチ)</option>
+                <option value="vite">Vite (gh-pages デプロイ後ブランチ)</option>
+                <option value="nuxt">Nuxt.js (gh-pages デプロイ後ブランチ)</option>
+                <option value="sveltekit">SvelteKit (gh-pages デプロイ後ブランチ)</option>
+                <option value="astro">Astro (gh-pages デプロイ後ブランチ)</option>
+                <option value="cra">Create React App (gh-pages デプロイ後ブランチ)</option>
+              </select>
             </div>
+
+            {/* 【ボロ2完全解決】走らないビルドコマンド欄を全削除し、アセットの場所を指定する項目へ純化 */}
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">
-                成果物パス（リポジトリルートの場合は空欄）
-              </label>
-              <input
-                type="text"
-                placeholder="dist"
-                value={distPath}
-                onChange={(e) => setDistPath(e.target.value)}
-                className="w-full p-2 border border-gray-200 rounded bg-white text-xs"
-              />
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '5px' }}>対象ブランチ名 (Branch)</label>
+              <input type="text" value={branchName} onChange={(e) => setBranchName(e.target.value)} placeholder="main または gh-pages" style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc', fontFamily: 'monospace' }} />
             </div>
+
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">環境変数 (.env 形式)</label>
-              <textarea
-                placeholder="NEXT_PUBLIC_API_URL=https://api.example.com"
-                rows={3}
-                value={envVars}
-                onChange={(e) => setEnvVars(e.target.value)}
-                className="w-full p-2 border border-gray-200 rounded bg-white text-xs font-mono"
-              />
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '5px' }}>プロジェクトのルートディレクトリ (リポジトリ内の対象フォルダ)</label>
+              <input type="text" value={rootDir} onChange={(e) => setRootDir(e.target.value)} placeholder="." style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }} />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '5px' }}>成果物ディレクトリ (Output Dir ※ブランチ直下なら「.」)</label>
+              <input type="text" value={outputDir} onChange={(e) => setOutputDir(e.target.value)} placeholder="." style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }} />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '5px' }}>注入する環境変数 (Environment Variables)</label>
+              <textarea value={envVariables} onChange={(e) => setEnvVariables(e.target.value)} rows={2} style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc', fontFamily: 'monospace' }} />
             </div>
           </div>
         )}
       </div>
 
-      {/* エラー表示 */}
-      {error && (
-        <div className="mb-5 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-xs sm:text-sm">
-          <strong>エラー:</strong> {error}
-        </div>
-      )}
-
-      {/* デプロイ実行ボタン */}
-      <button
-        type="button"
-        onClick={handleDeploy}
-        disabled={isDeploying || !repoUrl.trim()}
-        className="w-full py-4 bg-gray-950 hover:bg-gray-900 disabled:bg-gray-400 text-white font-bold rounded-lg text-sm sm:text-base tracking-wide transition-all duration-150 active:scale-[0.98]"
+      {/* 実行ボタン */}
+      <button 
+        onClick={handleDynamicDeploy}
+        disabled={isDeploying}
+        style={{ width: '100%', padding: '15px', background: isDeploying ? '#ccc' : '#000', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '16px', fontWeight: 'bold', cursor: isDeploying ? 'not-allowed' : 'pointer' }}
       >
-        {isDeploying ? 'ビルド成果物を取得・マウント中...' : '同一ページ内でデプロイ・実行'}
+        {isDeploying ? 'アセット解析・ルーティング置換中...' : '同一ページ内でデプロイ・実行'}
       </button>
 
-      {/* インメモリ実行サンドボックス（iframeマウント領域） */}
-      {blobUrl && (
-        <div className="mt-8 border border-gray-300 rounded-lg overflow-hidden shadow-sm">
-          <div className="bg-gray-900 text-gray-200 px-4 py-2 text-xs flex justify-between items-center">
-            <span className="font-mono truncate">Sandbox Runtime: {repoUrl}</span>
-            <button
-              type="button"
-              onClick={() => setBlobUrl(null)}
-              className="text-gray-400 hover:text-white ml-4 font-bold"
-            >
-              ✕ 閉じる
-            </button>
-          </div>
-          <iframe
-            src={blobUrl}
-            title="In-Memory Sandbox Preview"
-            sandbox="allow-scripts allow-forms allow-popups allow-modals"
-            className="w-full h-[540px] bg-white border-0"
-          />
+      {/* ログ出力コンソール */}
+      {executionStatus && (
+        <div style={{ marginTop: '20px', padding: '15px', background: '#1e1e1e', borderRadius: '6px', color: '#39ff14', fontFamily: 'monospace', fontSize: '13px', lineHeight: '1.5', whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+          {executionStatus}
         </div>
       )}
-
-      {/* システム解説セクション */}
-      <div className="mt-12 pt-8 border-t border-gray-200 space-y-6 text-gray-600 text-sm leading-relaxed">
-        <h3 className="text-lg font-bold text-gray-950">
-          💡 このシステム（アーキテクチャ）について
-        </h3>
-        <p>
-          本ツールは、GitHub上にホストされているWebアプリケーションの<strong>「ビルド済み静的成果物（HTML/JS/CSS）」</strong>を動的に走査・取得し、独自のサンドボックス領域（インメモリ）へマウントしてプレビューを実行する軽量開発環境です。
-        </p>
-        <p>
-          外部のホスティングサービスへの再デプロイやDNSの発行を行うことなく、現在のブラウザセッション内だけで完全に独立した実行ランタイムを展開できます。
-        </p>
-
-        {/* コアテクノロジーカード */}
-        <div className="bg-gray-50 p-5 rounded-lg border border-gray-200 space-y-4">
-          <h4 className="font-bold text-xs tracking-wider uppercase text-blue-600">
-            主な機能とコアテクノロジー
-          </h4>
-          <ul className="list-disc pl-5 space-y-3 text-xs sm:text-sm text-gray-500">
-            <li>
-              <strong className="text-gray-800">ダイナミック・アセット・ルーティング：</strong>
-              ViteやNext.js（SSGエクスポート）等のビルド時に生成されるルート相対パス（先頭スラッシュ付きの資産パス）を正規表現コンパイラでリアルタイムに解析し、jsdelivr CDNの絶対パスへ強制置換。画面のレンダリング崩れや404エラーを完全に防ぎます。
-            </li>
-            <li>
-              <strong className="text-gray-800">インメモリ環境変数インジェクション：</strong>
-              指定された環境変数（`.env` データ）を解析し、あらゆるサードパーティ製スクリプトよりも先に実行される即時関数（IIFE）として、仮想HTMLの最上部へ最優先でインジェクションします。これにより、クライアントサイドでの <code className="bg-gray-200 px-1 py-0.5 rounded text-xs font-mono">window.process.env</code> の参照エラーを完全に隔離・シールドします。
-            </li>
-            <li>
-              <strong className="text-gray-800">セキュア・サンドボックス構造：</strong>
-              キャプチャした成果物はBlob URLに変換された上で、完全に隔離された <code className="bg-gray-200 px-1 py-0.5 rounded text-xs font-mono">iframe</code> 領域へマウントされます。親ドメイン（当ポータル）のセッションやローカルストレージを汚染しない、安全なデバッグが可能です。
-            </li>
-          </ul>
-        </div>
-
-        {/* 注意事項 */}
-        <div className="text-xs text-gray-400 space-y-1">
-          <p>※本システムは静的ビルド成果物（GitHub PagesやVercelの成果物フォルダなど）をターゲットに設計されています。</p>
-          <p>※ブラウザ内に完全なLinux環境（Node.jsカーネル）を展開して生ソース（.tsx / .ts）からリアルタイムにコンパイルを行う場合は、別途WebContainers API等の拡張が必要となります。</p>
-        </div>
-      </div>
     </div>
-  )
+  );
 }
