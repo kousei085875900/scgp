@@ -13,6 +13,9 @@ export default function Test3Page() {
         <p className="mt-1 text-sm text-gray-700">
           ウェブサイトやよくわからないものを主にバイブコーディングで作っている。
         </p>
+        <a href="https://limondo.net/" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
+  　　　　ポートフォリオリンク
+　　　　</a>
       </div>
     </div>
       </form>
