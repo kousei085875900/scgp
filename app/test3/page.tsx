@@ -5,8 +5,8 @@ export default function Test3Page() {
         <img
       src="https://cdn.discordapp.com/avatars/1060166427664973845/f631911d66fd1a46b8f9d93afa8a17d6.webp?size=1280"
       alt="limondo"
-      width={800}
-      height={450}
+      width={400}
+      height={225}
       loading="lazy"
       className="h-auto max-w-full"
     />
