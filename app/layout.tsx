@@ -50,9 +50,13 @@ export default function RootLayout({
             <Link href="/deptest" className="p-2 rounded hover:bg-red-500 transition text-sm">InMemory deployment tool</Link>
             <Link href="/doscord" className="p-2 rounded hover:bg-red-500 transition text-sm">Doscord</Link>
              <Link href="/filetoimage" className="p-2 rounded hover:rg-red-500 rtansition text-sm">filetoimage</Link>
+
+            
             <div className="text-xs font-bold text-red-300 uppercase tracking-wider mb-2">ScratchProjects</div>
             <Link href="/projects" className="p-2 rounded hover:bg-red-500 transition text-sm">projects</Link>
            
+            <div className="text-xs font-bold text-red-300 uppercase tracking-wider mb-2">other</div>
+            <Link href="/members" className="p-2 rounded hover:bg-red-500 transition text-sm">members</Link>
           </aside>
 
           {/* 各ページのコンテンツが展開される場所 */}
