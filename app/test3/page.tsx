@@ -14,7 +14,7 @@ export default function Test3Page() {
           ウェブサイトやよくわからないものを主にバイブコーディングで作っている。
         </p>
         <a href="https://limondo.net/" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
-  　　　　ポートフォリオリンク
+  　　　　ポートフォリオ
 　　　　</a>
       </div>
     </div>
