@@ -2,8 +2,14 @@ export default function Test3Page() {
   return (
     <main className="p-4">
       <form className="border border-gray-300 p-4 space-y-3">
-        <input type="text" className="block w-full border border-gray-300 px-2 py-1" />
-        <textarea rows={3} className="block w-full border border-gray-300 px-2 py-1" />
+        <Image
+      src="https://cdn.discordapp.com/avatars/1060166427664973845/f631911d66fd1a46b8f9d93afa8a17d6.webp?size=1280"
+      alt="limondo"
+      width={800}
+      height={450}
+      unoptimized
+      className="h-auto max-w-full"
+    />
       </form>
     </main>
   );
