@@ -10,6 +10,9 @@ export default function Test3Page() {
       loading="lazy"
       className="h-auto max-w-full"
     />
+        <h1 className="text-2xl font-bold mb-4">
+        li mondo
+      </h1>
       </form>
     </main>
   );
