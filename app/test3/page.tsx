@@ -10,9 +10,11 @@ export default function Test3Page() {
       loading="lazy"
       className="h-auto max-w-full"
     />
-        <h1 className="text-2xl font-bold mb-4">
-        li mondo
-      </h1>
+      <div>
+        <h2 className="text-lg font-bold">limondo</h2>
+        <p className="mt-1 text-sm text-gray-700">
+          ウェブサイトやよくわからないものを主にバイブコーディングで作っている。
+        </p>
       </form>
     </main>
   );
