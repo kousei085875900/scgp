@@ -29,8 +29,9 @@ export default function Home() {
         {/* 重要なお知らせセクション */}
         <div className=" text-sm sm:text-base max-w-xl leading-relaxed font-medium whitespace-pre-wrap">
           {`成果物一覧：
-
-          <a href="/filetoimage" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
+`}
+          
+           <a href="/filetoimage" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
   　　　　Binary Image Converter
 　　　　</a>
 
@@ -38,8 +39,8 @@ export default function Home() {
   　　　　doscord
 　　　　</a>
 
-    
-`}
+          
+          
         </div>
 
       <div>
