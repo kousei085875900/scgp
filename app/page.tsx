@@ -28,7 +28,7 @@ export default function Home() {
 
         {/* 重要なお知らせセクション */}
         <div className=" text-sm sm:text-base max-w-xl leading-relaxed font-medium whitespace-pre-wrap">
-          {`【重要なお知らせ】開発アセットの定義と分類について
+          {`開発アセットの定義と分類について
 現在、当グループが開発・配備している拡張モジュール「ガンパック（Gun-Pack：銃機シミュレーション/動作スクリプト内包型アドオン）」の仕様について、一部のユーザー間で「単なる外見を変更するだけのスキンパック（テクスチャ変更アセット）」との混同が見受けられます。トラブル防止のため、以下の通り定義を明確化いたします。
 
 ・スキンパック（Skin-Pack）：
