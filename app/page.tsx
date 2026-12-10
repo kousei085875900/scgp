@@ -42,7 +42,7 @@ export default function Home() {
           
            <a href="/gunpack" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
       shadow company gunpack (minecraft addon )<br/>
-             <br/>
+             
     </a>
          
 
