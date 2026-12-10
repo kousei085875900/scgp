@@ -1,5 +1,3 @@
-import React from 'react'
-
 export default function Home() {
   return (
     <div className="space-y-12 w-full">
@@ -30,32 +28,30 @@ export default function Home() {
         <div className=" text-sm sm:text-base max-w-xl leading-relaxed font-medium whitespace-pre-wrap">
           {`成果物一覧：`}
           
-           <a href="/filetoimage" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
-  　　　　Binary Image Converter<br/>
-　　　　</a>
+          <a href="/filetoimage" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+      Binary Image Converter<br/>
+    </a>
 
-          <a href="/doscord" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
-  　　　　doscord
-　　　　</a>
+          <a href="/doscord" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+      doscord
+    </a>
 
 
           <div className=" text-sm sm:text-base max-w-xl leading-relaxed font-medium whitespace-pre-wrap">
-          {`現在開発中プロジェクト：`}
+            {`現在開発中プロジェクト：`}
           
-           <a href="/gunpack" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
-  　　　　shadow company gunpack (minecraft addon )<br/>
-　　　　</a>
+            <a href="/gunpack" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+      shadow company gunpack (minecraft addon )<br/>
+    </a>
 
-       <div className=" text-sm sm:text-base max-w-xl leading-relaxed font-medium whitespace-pre-wrap">
-          {`成果物/開発中プロジェクトに関する詳細はそれぞれのページをご確認ください。`}
-
-          
-          
+            <div className=" text-sm sm:text-base max-w-xl leading-relaxed font-medium whitespace-pre-wrap">
+              {`成果物/開発中プロジェクトに関する詳細はそれぞれのページをご確認ください。`}
+            </div>
+          </div>
         </div>
 
-      <div>
-
-      （セミ兄貴による演奏）<br/>
+        <div>
+          （セミ兄貴による演奏）<br/>
 
 ん～ いいときには結構いくね - 田所<br/>
 
@@ -263,45 +259,4 @@ export default function Home() {
 
 あー気持ちいい - 田所<br/>
 
-もっと舌使ってくれよ - 田所<br/>
-
-気持ち良いよー - 田所<br/>
-
-自分で動かして・・・ - 田所<br/>
-
-あーいいよー - 田所<br/>
-
-ンアー - 田所<br/>
-
-気持ちいいか？ - 田所<br/>
-
-ｷﾓﾁｲｲ・・・ｷﾓﾁｲｲ・・・ - 遠野<br/>
-
-アン！アン！アン！アン！アン！アン！アン！アン！アン！アッーンン！！（高音） - 遠野（世界レベル）<br/>
-
-気持ち、いいよー - 田所<br/>
-
-ッアアアア、アアアーアアッ、ハア゛ッ、ア゛ア゛、オォン、ンー、オォン！アォン！ - 田所<br/>
-
-ゼェハア…ゼェハア…ゼェハア…ゼェハア…アアッ！ハァッ…ハッ イキスギィ！イクゥイクイクゥィク… - 田所<br/>
-
-ンアッー！ / (≧Д≦)<br/>
-
-フゥン！フゥン！フゥン！（シンクロ） - 田所・遠野<br/>
-
-ｱ､ｲｷｿ - 遠野<br/>
-
-いいよ！来いよ！胸に掛けて胸に！ - 田所<br/>
-
-胸に掛けて！ - 田所<br/>
-
-ファッ！？ - 田所<br/>
-
-（二人は幸せなキスをして終了）<br/>
-     </div>
-        
-        
-      </div>
-    </div>
-  )
-}
+もっと舌使ってくれ
