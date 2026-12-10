@@ -28,19 +28,17 @@ export default function Home() {
 
         {/* 重要なお知らせセクション */}
         <div className=" text-sm sm:text-base max-w-xl leading-relaxed font-medium whitespace-pre-wrap">
-          {`開発アセットの定義と分類について
-現在、当グループが開発・配備している拡張モジュール「ガンパック（Gun-Pack：銃機シミュレーション/動作スクリプト内包型アドオン）」の仕様について、一部のユーザー間で「単なる外見を変更するだけのスキンパック（テクスチャ変更アセット）」との混同が見受けられます。トラブル防止のため、以下の通り定義を明確化いたします。
+          {`成果物一覧：
 
-・スキンパック（Skin-Pack）：
-既存オブジェクトの表面的なビジュアル（テクスチャ）のみを変更する、デザイン主体のデータです。
+          <a href="/filetoimage" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
+  　　　　Binary Image Converter
+　　　　</a>
 
-・ガンパック（Gun-Pack / scaddon互換）：
-コアシステムとなる「scaddon」の基盤に対して、独自の動作ロジック、射撃レート制御スクリプト、新規エンティティ（実体データ）を動的に追加・実装する独立した拡張プラグイン（機能拡張モジュール）です。
+          <a href="/doscord" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
+  　　　　doscord
+　　　　</a>
 
-当グループが提供するアセットは、外見の変更に留まらず、システム内部の挙動やパラメーターをプログラム側から制御する「技術的な追加モジュール」を指します。導入の際は、前提となるコアシステム（scaddon）のバージョンと環境を正しく構築した上で、各種ツールをご活用ください。
-
-開発コードや最新のツールセットに関するディスカッション、バグ報告等は、上部のオフィシャル・コミュニケーションチャンネル（Discord）にて受け付けております。
-
+    
 `}
         </div>
 
