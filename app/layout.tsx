@@ -57,6 +57,7 @@ export default function RootLayout({
            
             <div className="text-xs font-bold text-red-300 uppercase tracking-wider mb-2">other</div>
             <Link href="/members" className="p-2 rounded hover:bg-red-500 transition text-sm">members</Link>
+             <Link href="/gunpack" className="p-2 rounded hover:bg-red-500 transition text-sm">SHADOW COMPANY GUNPACK</Link>
           </aside>
 
           {/* 各ページのコンテンツが展開される場所 */}
