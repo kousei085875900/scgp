@@ -28,8 +28,7 @@ export default function Home() {
 
         {/* 重要なお知らせセクション */}
         <div className=" text-sm sm:text-base max-w-xl leading-relaxed font-medium whitespace-pre-wrap">
-          {`成果物一覧：
-`}
+          {`成果物一覧：`}
           
            <a href="/filetoimage" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
   　　　　Binary Image Converter<br/>
@@ -38,6 +37,17 @@ export default function Home() {
           <a href="/doscord" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
   　　　　doscord
 　　　　</a>
+
+
+          <div className=" text-sm sm:text-base max-w-xl leading-relaxed font-medium whitespace-pre-wrap">
+          {`現在開発中プロジェクト：`}
+          
+           <a href="/gunpack" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
+  　　　　shadow company gunpack (minecraft addon )<br/>
+　　　　</a>
+
+       <div className=" text-sm sm:text-base max-w-xl leading-relaxed font-medium whitespace-pre-wrap">
+          {`成果物/開発中プロジェクトに関する詳細はそれぞれのページをご確認ください。`}
 
           
           
