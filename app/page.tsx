@@ -32,7 +32,7 @@ export default function Home() {
 `}
           
            <a href="/filetoimage" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
-  　　　　Binary Image Converter
+  　　　　Binary Image Converter<br/>
 　　　　</a>
 
           <a href="/doscord" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
