@@ -20,9 +20,13 @@ export default function Home() {
 
         {/* 重要なお知らせセクション */}
         <div className=" text-sm sm:text-base max-w-xl leading-relaxed font-medium whitespace-pre-wrap">
-          {`shadow company addonはこちらのdiscordサーバーからダウンロードできます:https://discord.gg/xXwaV3N7EA
+          {`shadow company addonはこちらのdiscordサーバーからダウンロードできます:
 `}
         </div>
+         {/*リンク移動ボタン------------------------------------*/}
+      　<a href="https://discord.gg/xXwaV3N7EA" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
+  　　　　https://discord.gg/xXwaV3N7EA
+　　　　</a>
 
    
         
