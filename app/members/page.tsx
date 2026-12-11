@@ -14,10 +14,9 @@ export default function Test3Page() {
         <h2 className="text-lg font-bold">li mondo</h2>
         <p className="mt-1 text-sm text-gray-700">
           ウェブサイトやよくわからないものを主にバイブコーディングで作っている。
-          ちなみにipが漏れている180.198.221.60
         </p>
 
-       
+        
         
         <a href="https://limondo.net/" target="_blank" rel="noopener noreferrer"className="text-blue-500 hover:underline">
   　　　　ポートフォリオ
