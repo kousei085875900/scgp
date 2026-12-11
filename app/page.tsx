@@ -38,7 +38,7 @@ export default function Home() {
 
 
           <div className=" text-sm sm:text-base max-w-xl leading-relaxed font-medium whitespace-pre-wrap">
-          {`現在開発中プロジェクト：`}</br>
+          {`現在開発中プロジェクト：`}<br/>
           
            <a href="/gunpack" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
       shadow company gunpack (minecraft addon )<br/>
