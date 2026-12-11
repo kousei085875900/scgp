@@ -13,7 +13,7 @@ export default function Test3Page() {
       <div>
         <h2 className="text-lg font-bold">li mondo</h2>
         <p className="mt-1 text-sm text-gray-700">
-          ウェブサイトやよくわからないものを主にバイブコーディングで作っている。<br/>
+          ウェブサイトやよくわからないものを主にバイブコーディングで作っている。
           ちなみにipが漏れている180.198.221.60
         </p>
 
